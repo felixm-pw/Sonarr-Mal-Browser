@@ -14,7 +14,7 @@ Browse anime by season, MyAnimeList style, and add shows without leaving Sonarr.
 
 ## Install
 
-Linux only.
+Linux only. Using Docker? See [Docker](#docker).
 
 ```sh
 cd /tmp
@@ -29,7 +29,40 @@ Refresh Sonarr in your browser and open **MAL Browser** in the side menu.
 
 If the installer can't find Sonarr, give it the folder: `sudo ./install.sh /path/to/Sonarr`
 
+## Docker
+
+Works with the LinuxServer and hotio images. The container installs MAL Browser each time it starts, so it stays installed when you update Sonarr.
+
+Clone this repo next to your `docker-compose.yml`:
+
+```sh
+git clone https://github.com/felixm-pw/Sonarr-Mal-Browser.git
+```
+
+Add two lines to the `volumes` of your Sonarr service.
+
+LinuxServer (`lscr.io/linuxserver/sonarr`):
+
+```yaml
+      - ./Sonarr-Mal-Browser/mal-browser.js:/mal-browser.js:ro
+      - ./Sonarr-Mal-Browser/install.sh:/custom-cont-init.d/mal-browser:ro
+```
+
+hotio (`ghcr.io/hotio/sonarr`):
+
+```yaml
+      - ./Sonarr-Mal-Browser/mal-browser.js:/mal-browser.js:ro
+      - ./Sonarr-Mal-Browser/install.sh:/etc/cont-init.d/99-mal-browser:ro
+```
+
+Then run `docker compose up -d` and refresh Sonarr in your browser.
+
+- **Update MAL Browser:** run `git pull` in the `Sonarr-Mal-Browser` folder, then `docker compose up -d --force-recreate sonarr`, using your service's name.
+- **Uninstall:** remove the two lines, then run `docker compose up -d`.
+
 ## Update
+
+For Docker, see [above](#docker).
 
 Sonarr updates remove MAL Browser. Run this after a Sonarr update, or to get the latest version:
 
@@ -44,6 +77,8 @@ sudo systemctl restart sonarr
 ```
 
 ## Uninstall
+
+For Docker, see [above](#docker).
 
 From the `Sonarr-Mal-Browser` folder:
 

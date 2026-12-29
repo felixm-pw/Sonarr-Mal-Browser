@@ -3,7 +3,8 @@
 # Usage: sudo ./uninstall.sh [/path/to/Sonarr]
 set -eu
 
-for dir in ${1:+"$1"} /opt/Sonarr /usr/lib/sonarr/bin; do
+# The /app folders are the LinuxServer and hotio Docker images
+for dir in ${1:+"$1"} /opt/Sonarr /usr/lib/sonarr/bin /app/sonarr/bin /app/bin; do
   ui="$dir/UI"
   [ -f "$ui/index.html" ] && break
   ui=
@@ -11,7 +12,9 @@ for dir in ${1:+"$1"} /opt/Sonarr /usr/lib/sonarr/bin; do
 done
 
 if [ -z "$ui" ]; then
-  echo "Sonarr not found. Try: sudo ./uninstall.sh /path/to/Sonarr" >&2
+  echo "Sonarr not found." >&2
+  echo "Running Sonarr in Docker? See the Docker section of the README." >&2
+  echo "Otherwise, try: sudo ./uninstall.sh /path/to/Sonarr" >&2
   exit 1
 fi
 
@@ -20,4 +23,7 @@ sed -i 's|<script[^>]*mal-browser\.js[^>]*></script>||g' "$ui/index.html"
 rm -f "$ui/Content/mal-browser.js"
 
 echo "Removed MAL Browser from $ui"
-echo "Now restart Sonarr: sudo systemctl restart sonarr"
+case "$dir" in
+  /app/*) echo "Now restart the container" ;;
+  *) echo "Now restart Sonarr: sudo systemctl restart sonarr" ;;
+esac
